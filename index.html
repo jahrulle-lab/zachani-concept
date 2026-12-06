@@ -218,7 +218,7 @@ function resize(){
   const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
   // keep the same framing as desktop: fit head+shoulders width on portrait screens
   const halfTan=Math.tan(THREE.MathUtils.degToRad(17.5));
-  const needW=3.1, needH=4.4;
+  const needW=2.6, needH=4.4;
   const dW=needW/(2*halfTan*camera.aspect), dH=needH/(2*halfTan);
   isPortrait=camera.aspect<1;
   camera.position.z=Math.max(6.2,dW,dH*0.9);
@@ -262,7 +262,7 @@ function tick(){
   // glasses: hero object after dissolve
   const gStage=ease(clamp((sp-0.3)/0.35));
   const gOut=ease(clamp((sp-0.78)/0.2));
-  gHolder.scale.setScalar(1+gStage*(isPortrait?0.75:1.6));
+  gHolder.scale.setScalar(1+gStage*(isPortrait?1.2:1.6));
   gHolder.position.y=0.47-gStage*0.47;
   gHolder.position.z=0.5+gStage*0.6;
   gHolder.rotation.y=gStage*(Math.sin(t*0.5)*0.5)+mx*0.6*gStage;
