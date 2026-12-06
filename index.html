@@ -58,6 +58,8 @@
   footer .wrap{padding:60px 48px;display:flex;justify-content:space-between;font-size:13px;color:#5a4b37}
   footer .logo{font-family:'Cormorant Garamond',serif;letter-spacing:.42em;color:var(--bruin);font-size:18px}
   .concept{position:fixed;bottom:18px;right:18px;z-index:30;background:rgba(220,191,138,.12);color:var(--goud);border:1px solid rgba(220,191,138,.35);font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:8px 12px;backdrop-filter:blur(6px)}
+  #stage{height:100svh}
+  @media(max-width:800px){.h-title{bottom:9svh;padding:0 24px}.h-title p{font-size:10px}.h-sign{padding:0 24px;top:auto;bottom:14svh;transform:none}}
   @media(max-width:800px){nav{padding:20px}nav ul{display:none}.h-left,.h-right{display:none}.three,.coll,.tryon .wrap{grid-template-columns:1fr}.wrap{padding:90px 24px}}
 </style>
 </head>
@@ -117,7 +119,7 @@ const camera=new THREE.PerspectiveCamera(35,1,0.1,100);
 camera.position.set(0,0.15,6.2);
 
 // --- face particles ---
-const N=26000,fp=[],rnd=[];
+const N=matchMedia("(hover: none)").matches?17000:26000,fp=[],rnd=[];
 function headR(th,ph){return 1;}
 function addFace(){
   let n=0;
@@ -207,9 +209,26 @@ const dp=[];for(let i=0;i<1500;i++)dp.push((Math.random()-.5)*14,(Math.random()-
 const dGeo=new THREE.BufferGeometry();dGeo.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));
 const dust=new THREE.Points(dGeo,new THREE.PointsMaterial({size:0.015,map:tex,color:0xDCBF8A,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(dust);
 
-let mx=0,my=0,tx=0,ty=0;
-addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5);});
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const s=w<800?0.75:1;group.scale.setScalar(s);zSign.scale.setScalar(s);}
+let mx=0,my=0,tx=0,ty=0,gx=0,gy=0;
+const isTouch=matchMedia('(hover: none)').matches;
+addEventListener('pointermove',e=>{if(isTouch)return;tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5);});
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gx=Math.max(-.5,Math.min(.5,e.gamma/60));gy=Math.max(-.3,Math.min(.3,(e.beta-45)/90));});
+let isPortrait=false;
+function resize(){
+  const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  // keep the same framing as desktop: fit head+shoulders width on portrait screens
+  const halfTan=Math.tan(THREE.MathUtils.degToRad(17.5));
+  const needW=3.1, needH=4.4;
+  const dW=needW/(2*halfTan*camera.aspect), dH=needH/(2*halfTan);
+  isPortrait=camera.aspect<1;
+  camera.position.z=Math.max(6.2,dW,dH*0.9);
+  camera.position.y=isPortrait?0.35:0.15;
+  camera.updateProjectionMatrix();
+  // particles a bit larger when the camera is further away, so density reads the same
+  const k=camera.position.z/6.2;
+  fMat.size=0.022*Math.min(k,1.8);
+  zSign.scale.setScalar(isPortrait?Math.min(1,camera.aspect*2):1);
+}
 addEventListener('resize',resize);resize();
 
 const hero=document.getElementById('hero');
@@ -224,6 +243,7 @@ function tick(){
   const rect=hero.getBoundingClientRect();
   const target=clamp(-rect.top/(rect.height-innerHeight));
   sp+=(target-sp)*0.08;
+  if(isTouch){tx=Math.sin(t*0.35)*0.35+gx;ty=Math.sin(t*0.27)*0.12+gy;} // idle sway + tilt on phones
   mx+=(tx-mx)*0.05;my+=(ty-my)*0.05;
 
   const burst=ease(clamp((sp-0.08)/0.45)); // face dissolves
@@ -242,7 +262,7 @@ function tick(){
   // glasses: hero object after dissolve
   const gStage=ease(clamp((sp-0.3)/0.35));
   const gOut=ease(clamp((sp-0.78)/0.2));
-  gHolder.scale.setScalar(1+gStage*1.6);
+  gHolder.scale.setScalar(1+gStage*(isPortrait?0.75:1.6));
   gHolder.position.y=0.47-gStage*0.47;
   gHolder.position.z=0.5+gStage*0.6;
   gHolder.rotation.y=gStage*(Math.sin(t*0.5)*0.5)+mx*0.6*gStage;
