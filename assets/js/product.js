@@ -30,4 +30,4 @@ function progress() {
   const [A, B] = [keys[i], keys[i + 1]], k = ease(cl((t - A[0]) / (B[0] - A[0]))), m = n => A[n] + (B[n] - A[n]) * k;
   return { yaw: m(1), pitch: m(2), zoom: m(3), y: 14 };
 }
-new IntersectionObserver(async (e, o) => { if (e[0].isIntersecting) { o.disconnect(); try { await document.fonts?.load('500 40px "Cormorant Garamond"').catch(() => {}); v3 = viewer($('.turn canvas'), p.id, color.id, { progress }); } catch { turn.hidden = true; } } }, { rootMargin: '600px' }).observe(turn);
+new IntersectionObserver(async (e, o) => { if (e[0].isIntersecting) { o.disconnect(); try { await document.fonts?.load('500 40px "Cormorant Garamond"').catch(() => {}); v3 = viewer($('.turn canvas'), p.id, color.id, { progress, fit: 212 }); } catch { turn.hidden = true; } } }, { rootMargin: '600px' }).observe(turn);
