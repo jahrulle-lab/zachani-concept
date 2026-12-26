@@ -1,30 +1,49 @@
-import { T, buildFrame, disposeFrame, studioEnv } from './frames.js';
+import { T, buildFrame, studioEnv } from './frames.js';
 import { PRODUCTS, colorOf } from './products.js';
-// Toont één montuur in 3D. progress() bepaalt de stand, slepen draait vrij bij.
-export function viewer(canvas, model, colorId, { progress, spin = 0, dist = 430, fit = 175 } = {}) {
+// Toont één montuur in 3D. Slepen draait hem helemaal rond, een andere kleur draait hij zelf in beeld.
+export function viewer(canvas, model, colorId, { spin = 0.5, dist = 740, fit = 190, y = 0, yaw = -0.5, pitch = 0.12, onTouch } = {}) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.15;
+  r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.2;
   const s = new T.Scene(); s.environment = studioEnv(r);
-  const cam = new T.PerspectiveCamera(24, 1, 10, 3000), hold = new T.Group(); s.add(hold);
-  let frame, dx = 0, drag = 0, vis = false, cur = null, t0 = performance.now();
-  function set(m, c) { if (frame) { hold.remove(frame); disposeFrame(frame); } frame = buildFrame(m, colorOf(PRODUCTS[m], c)); frame.position.z = 45; hold.add(frame); }
-  set(model, colorId);
-  function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h; const tan = Math.tan(cam.fov * Math.PI / 360); cam.position.set(0, 0, Math.max(dist, fit / (2 * tan * cam.aspect) + 50)); cam.updateProjectionMatrix(); }
+  const cam = new T.PerspectiveCamera(14, 1, 50, 6000), hold = new T.Group(); s.add(hold);
+  const cache = new Map(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const get = c => { if (!cache.has(c)) { const f = buildFrame(model, colorOf(PRODUCTS[model], c)); f.position.z = 74; cache.set(c, f); } return cache.get(c); };
+  let frame; const show = c => { const f = get(c); if (f === frame) return; if (frame) hold.remove(frame); hold.add(frame = f); };
+  show(colorId);
+  // overige kleuren alvast klaarzetten, zodat wisselen direct gaat
+  const rest = PRODUCTS[model].colors.map(c => c.id).filter(c => c !== colorId);
+  const warm = () => { const c = rest.shift(); if (c) { get(c); setTimeout(warm, 120); } };
+  function size() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+    r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h;
+    const d = Math.max(dist, fit / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 60), half = Math.tan(cam.fov * Math.PI / 360) * d;
+    cam.position.set(0, 0, d); cam.updateProjectionMatrix(); hold.position.y = half * y;
+  }
   new ResizeObserver(size).observe(canvas); size();
-  let px = null;
-  canvas.addEventListener('pointerdown', e => { px = e.clientX; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { if (px == null) return; dx += (e.clientX - px) * 0.008; px = e.clientX; });
+
+  let a = yaw, b = pitch, va = 0, bt = pitch, px = null, py = 0, touched = false, vis = false, last = 0, clock = 0, turn = null;
+  const touch = () => { if (!touched) { touched = true; onTouch?.(); } };
+  canvas.addEventListener('pointerdown', e => { if (e.button) return; px = e.clientX; py = e.clientY; va = 0; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (px == null) return; const dx = e.clientX - px, dy = e.clientY - py; if (dx) touch(); px = e.clientX; py = e.clientY;
+    const k = Math.PI * 1.5 / Math.min(canvas.clientWidth, 700); a += dx * k; va = va * 0.5 + dx * k * 0.5; bt = Math.max(-0.5, Math.min(0.75, bt + dy * k * 0.6));
+  });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => px = null);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  canvas.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); touch(); va += d * 0.05; } });
+  function set(c) {
+    if (still || !vis) { turn = null; show(c); return; }
+    turn = { c, t: 0, done: false };
+  }
   function tick(now) {
     if (!vis) return;
-    const p = progress ? progress() : { yaw: 0, pitch: 0.12 }; cur ??= { ...p };
-    cur.yaw += (p.yaw - cur.yaw) * 0.12; cur.pitch += (p.pitch - cur.pitch) * 0.12;
-    drag += (dx - drag) * 0.18; if (px == null) dx *= progress ? 0.985 : 1;
-    hold.rotation.set(cur.pitch, cur.yaw + drag + (still ? 0 : spin ? Math.sin((now - t0) / 1000 * spin) * 0.65 : 0), 0);
-    hold.scale.setScalar(p.zoom || 1); hold.position.set(Math.sin(cur.yaw + drag) * 30, p.y || 0, 0);
+    const dt = Math.min(50, now - last) / 1000; last = now;
+    if (px == null) { a += va; va *= Math.pow(0.03, dt); if (!touched && !still && !turn) clock += dt; }
+    b += (bt - b) * Math.min(1, dt * 9);
+    let extra = 0;
+    if (turn) { turn.t = Math.min(1, turn.t + dt / 0.85); const t = turn.t, e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; extra = e * Math.PI * 2; if (t >= .5 && !turn.done) { turn.done = true; show(turn.c); } if (t === 1) { turn = null; extra = 0; } }
+    hold.rotation.set(b, a + extra + (spin ? Math.sin(clock * spin) * 0.6 : 0), 0);
     r.render(s, cam); requestAnimationFrame(tick);
   }
-  new IntersectionObserver(([e]) => { const was = vis; vis = e.isIntersecting; if (vis && !was) requestAnimationFrame(tick); }).observe(canvas);
-  return { set };
+  new IntersectionObserver(es => { const was = vis; vis = es.at(-1).isIntersecting; if (vis && !was) { last = performance.now(); requestAnimationFrame(tick); } }).observe(canvas);
+  return { set, warm };
 }
