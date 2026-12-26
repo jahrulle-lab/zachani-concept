@@ -8,15 +8,16 @@ let model = Object.hasOwn(PRODUCTS, q.get('model')) ? q.get('model') : 'zenon', 
 const bg = $('#bg'), g2 = bg.getContext('2d'), gl = $('#gl'), mirror = $('#mirror');
 
 // ---------- scène: eenheden in cm, zelfde camera als het gezichtsmodel ----------
-const r = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true });
-r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05; r.localClippingEnabled = true; r.setClearColor(0, 0);
-const scene = new T.Scene(); scene.environment = studioEnv(r);
+let r = null; try { r = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch {}
+if (r) { r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05; r.localClippingEnabled = true; r.setClearColor(0, 0); }
+const scene = new T.Scene(); if (r) scene.environment = studioEnv(r);
 const cam = new T.PerspectiveCamera(63, 1, 1, 1000), head = new T.Group(); head.matrixAutoUpdate = false; head.visible = false; scene.add(head);
 const holder = new T.Group(); holder.scale.setScalar(0.1); head.add(holder);
 const clip = new T.Plane(), CLIP = new T.Plane(new T.Vector3(0, 0, 1), 4.2); // poten stoppen achter het oor
 const FIT = { zenon: { y: 2.2, z: 5.75, tilt: -0.04 }, zephyr: { y: 2.15, z: 6.15, tilt: -0.05 } };
 let frame, idle = true;
 function setFrame() {
+  if (!r) return;
   if (frame) { frame.removeFromParent(); disposeFrame(frame); }
   frame = buildFrame(model, color); frame.traverse(o => { if (o.material) o.material.clippingPlanes = idle ? null : [clip]; });
   holder.add(frame); const f = FIT[model]; holder.position.set(0, f.y, f.z); holder.rotation.x = f.tilt; dirty = true;
@@ -139,7 +140,7 @@ $('#snap').onclick = async () => {
 // ---------- rust: het gekozen montuur draait zacht achter de tekst ----------
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rest(t) {
-  if (!idle) return;
+  if (!idle || !r) return;
   const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2); if (gl.width !== Math.floor(w * pr) || gl.height !== Math.floor(h * pr)) { r.setPixelRatio(1); r.setSize(Math.floor(w * pr), Math.floor(h * pr), false); }
   cam.aspect = w / h; cam.fov = 24; cam.position.set(0, 0, 0); cam.updateProjectionMatrix(); scene.environmentIntensity = 0.8;
   const d = Math.max(60, 25 / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect)), up = Math.tan(cam.fov * Math.PI / 360) * d;
@@ -148,5 +149,6 @@ function rest(t) {
   requestAnimationFrame(rest);
 }
 ui(); requestAnimationFrame(rest);
+if (!r) { $('#start .act').hidden = true; say('Deze browser kan geen 3D tonen. Open de paspiegel in een recente Safari of Chrome, of bekijk de foto\'s bij het montuur.', true); }
 // woordmerk op de veer opnieuw tekenen zodra het lettertype er is
 document.fonts?.load('500 40px "Cormorant Garamond"').then(setFrame).catch(() => {});
