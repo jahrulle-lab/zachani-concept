@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paspiegel — ZACHANI</title>
+<meta name="description" content="Pas de monturen van ZACHANI live op je eigen gezicht, in je browser.">
+<link rel="stylesheet" href="assets/css/shop.css">
+<link rel="stylesheet" href="assets/css/passen.css">
+</head>
+<body class="shop try">
+<header class="top"><a class="logo" href="./">ZACHANI</a><nav><a class="hm" href="./#collectie">Collectie</a><button id="stop" hidden>Stoppen</button><button data-cart>Mand (<span data-count>0</span>)</button></nav></header>
+<main>
+<div id="mirror"><canvas id="bg"></canvas><canvas id="gl"></canvas></div>
+<section id="start">
+  <h1>Kijk hoe hij jou staat.</h1>
+  <p id="msg">Zet je camera aan en draai rustig je hoofd. Het beeld blijft op je eigen apparaat, wij krijgen niets te zien en slaan niets op.</p>
+  <div class="act"><button class="b1" id="cam">Camera aanzetten</button><label class="b2" tabindex="0" id="lab">Liever een foto gebruiken<input type="file" id="file" accept="image/*" hidden></label></div>
+</section>
+<p id="hint" role="status" hidden></p>
+<section id="dock" aria-label="Montuur kiezen">
+  <div class="models" role="group" aria-label="Model"></div>
+  <div class="mid"><p id="cname"></p><div class="sw" role="group" aria-label="Kleur"></div></div>
+  <div class="buy"><button class="b2" id="snap" hidden>Foto bewaren</button><button class="b1" id="buy"></button></div>
+</section>
+</main>
+<script type="module" src="assets/js/passen.js"></script>
+</body>
+</html>
