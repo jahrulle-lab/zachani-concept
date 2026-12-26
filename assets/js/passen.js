@@ -1,7 +1,7 @@
 import { T, buildFrame, disposeFrame, studioEnv } from './frames.js';
 import { PRODUCTS, euro, colorOf } from './products.js';
 import { add } from './cart.js';
-import { FaceLandmarker, FilesetResolver } from './vendor/vision_bundle.mjs';
+import { FaceLandmarker, FilesetResolver } from './vendor/vision_bundle.js';
 
 const $ = s => document.querySelector(s), q = new URLSearchParams(location.search);
 let model = Object.hasOwn(PRODUCTS, q.get('model')) ? q.get('model') : 'zenon', color = colorOf(PRODUCTS[model], q.get('kleur'));
