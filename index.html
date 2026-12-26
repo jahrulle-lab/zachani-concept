@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZACHANI — Een bril met een signatuur</title>
-<link rel="stylesheet" href="assets/css/shop.css?v=4">
+<link rel="stylesheet" href="assets/css/shop.css?v=5">
 <style>
   :root{--ivoor:#F3EDE2;--bruin:#2B2216;--brons-d:#6E4F22;--brons:#9A7438;--brons-l:#C29B5A;--zand:#D6C9B1;--zwart:#0A0A0A;--goud:#DCBF8A}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -37,14 +37,6 @@
   .three h3{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:28px;margin:18px 0 12px}
   .three p{font-size:15px;line-height:1.8;color:#5a4b37}
   .num{font-family:'Cormorant Garamond',serif;color:var(--brons-l);font-size:18px}
-  .coll{display:grid;grid-template-columns:repeat(2,1fr);gap:32px;margin-top:64px}
-  .card{display:block;text-decoration:none;color:inherit}
-  .card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
-  .card .meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px}
-  .card .meta span{font-family:'Cormorant Garamond',serif;font-size:30px}
-  .card .meta span:last-child{font-size:24px;color:var(--brons-d)}
-  .card p{font-size:15px;color:#5a4b37}
-  .card:hover .meta span:first-child{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
   .tryon{background:var(--zwart);color:var(--goud);position:relative;z-index:2}
   .tryon .wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
   .tryon .big{color:var(--goud)}
@@ -57,10 +49,10 @@
   footer{background:var(--ivoor);position:relative;z-index:2;border-top:1px solid var(--zand)}
   footer .wrap{padding:60px 48px;display:flex;justify-content:space-between;font-size:13px;color:#5a4b37}
   footer .logo{font-family:'Cormorant Garamond',serif;letter-spacing:.42em;color:var(--bruin);font-size:18px}
-  .concept{position:fixed;bottom:18px;right:18px;z-index:30;background:rgba(10,10,10,.8);color:var(--goud);border:1px solid rgba(220,191,138,.35);font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:8px 12px;backdrop-filter:blur(6px)}
   #stage{height:100svh}
   @media(max-width:800px){.h-title{bottom:9svh;padding:0 24px}.h-title p{font-size:10px}.h-sign{padding:0 24px;top:auto;bottom:14svh;transform:none}}
-  @media(max-width:800px){nav{padding:20px}nav .logo{font-size:17px;letter-spacing:.24em}nav ul{gap:14px;font-size:11px;letter-spacing:.08em}nav .hm{display:none}.h-left,.h-right{display:none}.three,.coll,.tryon .wrap{grid-template-columns:1fr}.wrap{padding:90px 24px}}
+  @media(max-width:800px){nav{padding:20px}nav .logo{font-size:17px;letter-spacing:.24em}nav ul{gap:14px;font-size:11px;letter-spacing:.08em}nav .hm{display:none}.h-left,.h-right{display:none}.three,.tryon .wrap{grid-template-columns:1fr}.wrap{padding:90px 24px}}
+  @media(max-width:800px){footer .wrap{flex-direction:column;gap:10px;padding:44px 20px}}
 </style>
 </head>
 <body>
@@ -86,16 +78,14 @@
   </div>
 </div></section>
 
-<section class="light" id="collectie" style="border-top:1px solid var(--zand)"><div class="wrap">
-  <div class="eyebrow">Collectie I</div>
-  <div class="big">Twee monturen. Eén signatuur.</div>
-  <div class="coll">
-    <a class="card" href="zenon.html"><img src="assets/img/zenon-bordeaux.jpg" alt="Zenon in bordeaux" loading="lazy"><div class="meta"><span>Zenon</span><span>€ 149</span></div><p>Acetaat met metalen veren, in drie kleuren</p></a>
-    <a class="card" href="zephyr.html"><img src="assets/img/zephyr-ijs.jpg" alt="Zephyr in ijsblauw" loading="lazy"><div class="meta"><span>Zephyr</span><span>€ 89</span></div><p>Sportbril met spiegelglas, in vijf kleuren</p></a>
-  </div>
-</div></section>
+<section class="tryon podia" id="collectie" aria-label="Collectie">
+  <article class="podium" data-model="zenon" data-kleur="bordeaux"><div class="glow"></div><h2>Zenon</h2><canvas aria-hidden="true"></canvas>
+    <div class="foot2"><div class="mid"><p data-colorname></p><div class="sw" role="group" aria-label="Kleur"></div></div><div><span class="price"></span><br>Acetaat met metaal</div><a class="b1" href="zenon.html">Bekijk</a></div></article>
+  <article class="podium" data-model="zephyr" data-kleur="ijs"><div class="glow"></div><h2>Zephyr</h2><canvas aria-hidden="true"></canvas>
+    <div class="foot2"><div class="mid"><p data-colorname></p><div class="sw" role="group" aria-label="Kleur"></div></div><div><span class="price"></span><br>Sport met spiegelglas</div><a class="b1" href="zephyr.html">Bekijk</a></div></article>
+</section>
 
-<section class="tryon" id="passen"><div class="wrap">
+<section class="tryon" id="passen" style="border-top:1px solid rgba(220,191,138,.16)"><div class="wrap">
   <div><div class="eyebrow" style="color:var(--brons-l)">Virtueel passen</div>
   <div class="big">Zie hoe hij staat, voordat je bestelt.</div>
   <p class="t">Open je camera en pas elk montuur live op je eigen gezicht. Geen app, geen download — gewoon in je browser.</p>
@@ -103,8 +93,7 @@
   <a class="mirror" href="passen.html" aria-label="Start de paspiegel"><canvas id="mir"></canvas></a>
 </div></section>
 
-<footer><div class="wrap"><div class="logo">ZACHANI</div><div>info@zachani.com</div><div>© 2026 ZACHANI</div></div></footer>
-<div class="concept">Concept · Harmonly</div>
+<footer><div class="wrap"><div class="logo">ZACHANI</div><div>info@zachani.com</div><div>© 2026 ZACHANI. Concept door Harmonly</div></div></footer>
 
 <script src="assets/js/vendor/three-r128.min.js"></script>
 <script>
@@ -240,6 +229,7 @@ const clock=new THREE.Clock();
 function tick(){
   const t=clock.getElapsedTime();
   const rect=hero.getBoundingClientRect();
+  if(rect.bottom<-50){requestAnimationFrame(tick);return;}
   const target=clamp(-rect.top/(rect.height-innerHeight));
   sp+=(target-sp)*0.08;
   if(isTouch){tx=Math.sin(t*0.35)*0.35+gx;ty=Math.sin(t*0.27)*0.12+gy;} // idle sway + tilt on phones
@@ -288,8 +278,9 @@ tick();
 </script>
 <script type="module">
 import './assets/js/cart.js';
+import './assets/js/podium.js?v=5';
 const c=document.getElementById('mir');
-new IntersectionObserver(async(e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();try{const{viewer}=await import('./assets/js/viewer.js?v=4');viewer(c,'zenon','bordeaux',{spin:.7,fit:205});}catch{}},{rootMargin:'400px'}).observe(c);
+new IntersectionObserver(async(e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();try{const{viewer}=await import('./assets/js/viewer.js?v=5');viewer(c,'zenon','bordeaux',{spin:.7,fit:205});}catch{}},{rootMargin:'400px'}).observe(c);
 </script>
 </body>
 </html>

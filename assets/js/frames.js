@@ -205,7 +205,7 @@ function zephyr(col) {
       add(rounded(P([24, 4, .5], [30.4, 12.9, .5], [48, 12.2, .5], [41, 3.7, .5]), 1), 4.9, 1, accent);
       add(rounded(P([40, 3.8, .5], [47, 12.2, .5], [66, 11.4, .5], [58, 3.4, .5]), 1), 4.6, 1, body);
     }
-    add(rounded(P([57, 3.4, .5], [64.6, 11.5, .5], [88, 10.4, 8], [104, 6.4, 8], [122, -4.6, 4], [118, -9.2, 4], [101, 0.2, 8], [84, 3.2, 8]), 3), 4.9, 1.9, tip, { segs: 5 });
+    add(rounded(P([57, 3.4, 2.6], [64.6, 11.5, 2.6], [88, 10.4, 8], [104, 6.4, 8], [122, -4.6, 4], [118, -9.2, 4], [101, 0.2, 8], [84, 3.2, 8]), 3), 4.9, 1.7, tip, { segs: 5 });
     const wordCol = col.frame === 0xf2f2ef ? '#17171a' : col.id === 'carbon' ? '#e8e6e0' : '#ffffff';
     const [a0, a1, yc, sl] = col.id === 'prisma' ? [33, 57, 7.9, -0.02] : [67, 91, 7.2, -0.045];
     const wm = new T.MeshBasicMaterial({ map: signTexture('word', wordCol), transparent: true, polygonOffset: true, polygonOffsetFactor: -2, side: T.DoubleSide, toneMapped: false });

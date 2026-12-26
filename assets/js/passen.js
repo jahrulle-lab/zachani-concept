@@ -1,4 +1,4 @@
-import { T, buildFrame, disposeFrame, studioEnv } from './frames.js';
+import { T, buildFrame, disposeFrame, studioEnv } from './frames.js?v=5';
 import { PRODUCTS, euro, colorOf } from './products.js';
 import { add } from './cart.js';
 import { FaceLandmarker, FilesetResolver } from './vendor/vision_bundle.js';

@@ -38,14 +38,24 @@ body.prod{background:var(--zwart);color:var(--goud)}
 .prod .b2{border-color:rgba(220,191,138,.55)}.prod .b2:hover{background:var(--goud);color:var(--zwart)}
 .prod .cart .b1{background:var(--bruin);color:var(--ivoor)}
 .prod .sw button{border-color:rgba(220,191,138,.35)}.prod .sw button[aria-pressed=true]{border-color:var(--goud)}
-.about{display:grid;grid-template-columns:1fr 1fr;background:var(--ivoor);color:var(--bruin)}
-.real{position:relative;aspect-ratio:1;background:#fff;overflow:hidden}
-.real img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.near{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(220,191,138,.16)}
+.near figure{position:relative;height:min(78svh,46vw);overflow:hidden;border-left:1px solid rgba(220,191,138,.16)}
+.near figure:first-child{border-left:0}
+.near figure::before,.about::before,.other::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 52% at 50% 44%,var(--g),transparent 74%);opacity:.8}
+.near canvas{position:absolute;inset:0;width:100%;height:100%}
+.near figcaption{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 30px;background:linear-gradient(transparent,rgba(10,10,10,.85) 62%);font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(26px,2.3vw,36px);line-height:1.1;text-align:center;text-wrap:balance}
+.about{position:relative;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;min-height:100svh;border-top:1px solid rgba(220,191,138,.16);overflow:hidden}
+.about::before{background:radial-gradient(ellipse 44% 52% at 29% 50%,var(--g),transparent 74%)}
+.real{position:relative;aspect-ratio:1;overflow:hidden}
+.real img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
+.real img.free{object-fit:contain;padding:0 5%}
+.real img.fade{object-fit:cover;filter:brightness(.8) contrast(1.16);-webkit-mask-image:radial-gradient(ellipse 56% 38% at 51% 49%,#000 45%,transparent 92%);mask-image:radial-gradient(ellipse 56% 38% at 51% 49%,#000 45%,transparent 92%)}
 .real img.on{opacity:1}
-.about .txt{padding:56px clamp(28px,5vw,84px);align-self:center}
-.about h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(34px,3.6vw,56px);line-height:1.08;text-wrap:balance}
-.about .text{margin-top:20px;max-width:46ch;color:var(--tekst)}
-.no3d .stage .real{position:absolute;inset:0;margin:auto;width:min(78vw,46svh);z-index:0}.no3d .stage canvas,.no3d .hint,.no3d .stage h1{display:none}.no3d .about{grid-template-columns:1fr}
+.about .txt{position:relative;padding:56px clamp(28px,6vw,100px) 56px 28px}
+.about h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(40px,4.6vw,76px);line-height:1;text-wrap:balance}
+.about .text{margin-top:22px;max-width:46ch;color:#cdb993}
+.prod .facts{border-color:rgba(220,191,138,.22)}.prod .facts div{border-color:rgba(220,191,138,.22)}.prod .facts dt{color:#b39a6c}.prod .facts + p{color:#b39a6c}
+.no3d .stage .real{position:absolute;inset:0;margin:auto;width:min(78vw,46svh);z-index:0}.no3d .stage canvas,.no3d .hint,.no3d .stage h1{display:none}.no3d .about{grid-template-columns:1fr;min-height:0}.no3d .about .txt{padding-left:28px}
 .sw{display:flex;gap:12px;flex-wrap:wrap}
 .sw button{width:44px;height:44px;border-radius:50%;padding:4px;border:1px solid var(--zand);transition:border-color .2s}
 .sw button i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
@@ -58,12 +68,28 @@ body.prod{background:var(--zwart);color:var(--goud)}
 .facts dt{color:var(--brons-d)}
 .facts + p{font-size:14px;color:var(--tekst);margin-top:12px}
 
-.other{display:grid;background:var(--zwart);color:var(--goud);grid-template-columns:1fr 1fr;align-items:center;text-decoration:none;}
-.other .im{aspect-ratio:16/10;overflow:hidden;background:#fff}
-.other img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s}
-.other:hover img{transform:scale(1.03)}
-.other div:last-child{padding:40px clamp(28px,5vw,84px)}
-.other h2{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(44px,6vw,88px);line-height:1;margin-bottom:.22em}
+.other{position:relative;display:block;height:86svh;min-height:480px;overflow:hidden;isolation:isolate;text-decoration:none;text-align:center;border-top:1px solid rgba(220,191,138,.16)}
+.other::before{background:radial-gradient(ellipse 56% 46% at 50% 52%,var(--o),transparent 74%);z-index:-2;transition:opacity .5s}
+.other:hover::before{opacity:1}
+.other h2{position:absolute;z-index:-1;left:0;right:0;top:9%;font-family:'Cormorant Garamond',serif;font-weight:300;font-size:min(25vw,32svh);line-height:.9;letter-spacing:-.02em}
+.other img{position:absolute;left:50%;top:54%;width:min(74vw,100svh);height:auto;transform:translate(-50%,-50%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.other:hover img{transform:translate(-50%,-50%) scale(1.04)}
+.other span{position:absolute;left:0;right:0;bottom:36px}.other span b{display:inline-block;font-weight:400;padding:14px 28px;border:1px solid rgba(220,191,138,.55);transition:background .2s,color .2s}
+.other:hover span b{background:var(--goud);color:var(--zwart)}
+
+/* productvakken op de homepage */
+.podia{display:grid;grid-template-columns:1fr 1fr;background:var(--zwart);color:var(--goud);border-top:1px solid rgba(220,191,138,.16)}
+.podium{position:relative;height:100svh;max-height:920px;min-height:560px;overflow:hidden;isolation:isolate}
+.podium + .podium{border-left:1px solid rgba(220,191,138,.16)}
+.podium h2{position:absolute;z-index:-1;left:0;right:0;top:13%;text-align:center;font-family:'Cormorant Garamond',serif;font-weight:300;font-size:min(13vw,24svh);line-height:.9;letter-spacing:-.02em}
+.podium canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.podium canvas:active{cursor:grabbing}
+.podium .flat{position:absolute;inset:0;margin:auto;width:70%;aspect-ratio:1;object-fit:contain}
+.podium .glow i{background:radial-gradient(ellipse 74% 40% at 50% 47%,var(--g),transparent 72%)}
+.podium .foot2{position:absolute;left:0;right:0;bottom:0;padding:0 32px 30px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;font-size:16px;line-height:1.5}
+.podium .mid{grid-column:1/-1;text-align:center}.podium .mid p{margin-bottom:10px;font-size:15px}
+.podium .sw{justify-content:center}.podium .sw button{border-color:rgba(220,191,138,.35)}.podium .sw button[aria-pressed=true]{border-color:var(--goud)}
+.podium .b1{background:var(--goud);color:var(--zwart);border-color:var(--goud)}.podium .b1:hover{background:#efd6a6}
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:44px 40px;font-size:15px;color:var(--tekst)}
 .prod .foot{color:var(--goud);border-top:1px solid rgba(220,191,138,.2)}
 
@@ -90,7 +116,11 @@ body.prod{background:var(--zwart);color:var(--goud)}
   .panel{grid-template-columns:1fr auto;gap:16px;padding:0 20px calc(18px + env(safe-area-inset-bottom))}
   .panel .pick{grid-column:1/-1;order:-1}.panel .act{gap:8px}.panel .act>*{padding:0 18px}.price{font-size:34px;align-self:center}.price small{display:block;font-size:13px}
   .stage .hint{bottom:196px}
-  .about{grid-template-columns:1fr}.about .txt{padding:36px 20px 48px}
-  .other{grid-template-columns:1fr}.other div:last-child{padding:28px 20px 40px}.foot{padding:32px 20px}
+  .near{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82vw;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.near::-webkit-scrollbar{display:none}
+  .near figure{height:62svh;scroll-snap-align:center}
+  .about{grid-template-columns:1fr;min-height:0}.about::before{background:radial-gradient(ellipse 80% 200px at 50% 195px,var(--g),transparent)}.about .txt{padding:0 20px 56px}
+  .other{height:72svh}.other h2{font-size:min(34vw,24svh)}.other img{width:104vw;top:56%}
+  .podia{grid-template-columns:1fr}.podium{height:86svh;max-height:760px}.podium + .podium{border-left:0;border-top:1px solid rgba(220,191,138,.16)}.podium h2{font-size:min(33vw,22svh);top:9%}.podium .foot2{padding:0 20px 24px}
+  .foot{padding:32px 20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
