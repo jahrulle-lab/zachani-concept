@@ -1,19 +1,24 @@
 import { T, buildFrame, studioEnv } from './frames.js?v=5';
 import { PRODUCTS, colorOf } from './products.js';
+import { turntable } from './turntable.js?v=7';
 // Toont één montuur in 3D. Slepen draait hem helemaal rond, een andere kleur draait hij zelf in beeld.
 export function viewer(canvas, model, colorId, { spin = 0.5, dist = 740, fit = 190, y = 0, yaw = -0.5, pitch = 0.12, onTouch } = {}) {
-  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.2;
-  const s = new T.Scene(); s.environment = studioEnv(r);
+  let r; try { r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch {}
+  // Geen grafische versnelling: dan draait dezelfde bril met vooraf gerenderde beelden
+  const flat = r ? null : turntable(canvas, model, { dist, fit, y });
+  if (r) {
+  r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.2; }
+  const s = new T.Scene(); if (r) s.environment = studioEnv(r);
   const cam = new T.PerspectiveCamera(14, 1, 50, 6000), hold = new T.Group(); s.add(hold);
   const cache = new Map(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const get = c => { if (!cache.has(c)) { const f = buildFrame(model, colorOf(PRODUCTS[model], c)); f.position.z = 74; cache.set(c, f); } return cache.get(c); };
-  let frame; const show = c => { const f = get(c); if (f === frame) return; if (frame) hold.remove(frame); hold.add(frame = f); };
+  let frame; const show = c => { if (flat) return flat.show(c); const f = get(c); if (f === frame) return; if (frame) hold.remove(frame); hold.add(frame = f); };
   show(colorId);
   // overige kleuren alvast klaarzetten, zodat wisselen direct gaat
   const rest = PRODUCTS[model].colors.map(c => c.id).filter(c => c !== colorId);
-  const warm = () => { const c = rest.shift(); if (c) { get(c); setTimeout(warm, 120); } };
+  const warm = () => { const c = rest.shift(); if (c && !flat) { get(c); setTimeout(warm, 120); } };
   function size() {
+    if (flat) return flat.size();
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h;
     const d = Math.max(dist, fit / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 60), half = Math.tan(cam.fov * Math.PI / 360) * d;
@@ -31,12 +36,14 @@ export function viewer(canvas, model, colorId, { spin = 0.5, dist = 740, fit = 1
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => px = null);
   canvas.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); touch(); va += d * 0.05; } });
   function set(c, done) {
+    flat?.load(c);
     if (still || !vis) { turn = null; show(c); done?.(); return; }
     turn = { c, t: 0, done: false, end: done };
   }
   // Close-up van een detail: at = punt op de bril in mm, w = breedte van het beeld in mm
   const eye = new T.PerspectiveCamera(14, 1, 20, 3000), at = new T.Vector3();
-  function detail(out, c, d) {
+  function detail(out, c, d, i) {
+    if (flat) return flat.detail(out, c, i);
     const w = Math.round(out.clientWidth * Math.min(devicePixelRatio, 2)), h = Math.round(out.clientHeight * Math.min(devicePixelRatio, 2)); if (!w || !h) return;
     const back = frame, rot = hold.rotation.clone(), y0 = hold.position.y; show(c); hold.rotation.set(0, 0, 0); hold.position.y = 0; hold.updateMatrixWorld();
     r.setPixelRatio(1); r.setSize(w, h, false); eye.aspect = w / h; eye.updateProjectionMatrix();
@@ -52,8 +59,9 @@ export function viewer(canvas, model, colorId, { spin = 0.5, dist = 740, fit = 1
     b += (bt - b) * Math.min(1, dt * 9);
     let extra = 0;
     if (turn) { turn.t = Math.min(1, turn.t + dt / 0.85); const t = turn.t, e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; extra = e * Math.PI * 2; if (t >= .5 && !turn.done) { turn.done = true; show(turn.c); } if (t === 1) { const end = turn.end; turn = null; extra = 0; if (end) setTimeout(end); } }
-    hold.rotation.set(b, a + extra + (spin ? Math.sin(clock * spin) * 0.6 : 0), 0);
-    r.render(s, cam); requestAnimationFrame(tick);
+    const yawNow = a + extra + (spin ? Math.sin(clock * spin) * 0.6 : 0);
+    if (flat) flat.draw(yawNow); else { hold.rotation.set(b, yawNow, 0); r.render(s, cam); }
+    requestAnimationFrame(tick);
   }
   new IntersectionObserver(es => { const was = vis; vis = es.at(-1).isIntersecting; if (vis && !was) { last = performance.now(); requestAnimationFrame(tick); } }).observe(canvas);
   return { set, warm, detail };

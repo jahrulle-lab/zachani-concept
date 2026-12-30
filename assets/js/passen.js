@@ -149,6 +149,6 @@ function rest(t) {
   requestAnimationFrame(rest);
 }
 ui(); requestAnimationFrame(rest);
-if (!r) { $('#start .act').hidden = true; say('Deze browser kan geen 3D tonen. Open de paspiegel in een recente Safari of Chrome, of bekijk de foto\'s bij het montuur.', true); }
+if (!r) { $('#start .act').hidden = true; say('De paspiegel heeft 3D nodig, en dat staat in deze browser uit. In Chrome zet je het aan bij Instellingen, Systeem, grafische versnelling. Je telefoon kan ook.', true); }
 // woordmerk op de veer opnieuw tekenen zodra het lettertype er is
 document.fonts?.load('500 40px "Cormorant Garamond"').then(setFrame).catch(() => {});

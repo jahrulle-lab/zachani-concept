@@ -99,7 +99,24 @@
 <script>
 (function(){
 const canvas=document.getElementById('gl');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});}catch(e){flatHero();return;}
+// Zonder grafische versnelling: dezelfde animatie als beeldreeks, gestuurd door scrollen
+function flatHero(){
+  const g=canvas.getContext('2d'),N=48,im=[],H=document.getElementById('hero'),$=i=>document.getElementById(i),cl=v=>Math.max(0,Math.min(1,v));
+  let sp=0,mx=0,tx=0,key='';
+  const load=i=>new Promise(r=>{const x=new Image();x.onload=()=>{x.ok=1;key='';r();};x.onerror=r;x.src='assets/360/hero-'+String(i).padStart(2,'0')+'.webp';im[i]=x;});
+  load(0).then(async()=>{for(const s of [8,4,2,1])await Promise.all([...Array(N).keys()].filter(i=>i%s===0&&!im[i]).map(load));});
+  addEventListener('mousemove',e=>{tx=e.clientX/innerWidth-.5;});
+  (function tick(t){
+    requestAnimationFrame(tick);const b=H.getBoundingClientRect();if(b.bottom<-50)return;
+    sp+=(cl(-b.top/(b.height-innerHeight))-sp)*.12;mx+=(tx-mx)*.06;
+    let i=Math.round(sp*(N-1)),d=0;while(d<N&&!(im[i-d]&&im[i-d].ok))d++;const x=im[i-d];
+    const k=Math.min(devicePixelRatio,2),W=Math.round(canvas.clientWidth*k),h=Math.round(canvas.clientHeight*k),z=1.03+Math.sin(t/2600)*.012,n=[i-d,W,h,z.toFixed(4),mx.toFixed(4)].join();
+    if(x&&n!==key){key=n;if(canvas.width!==W||canvas.height!==h){canvas.width=W;canvas.height=h;}const s=Math.max(W/x.width,h/x.height)*z,w=x.width*s,v=x.height*s;g.fillStyle='#0A0A0A';g.fillRect(0,0,W,h);g.drawImage(x,(W-w)/2-mx*W*.02,(h-v)/2,w,v);}
+    $('hl').style.opacity=$('hr').style.opacity=1-cl(sp/.12);$('sc').style.opacity=.5*(1-cl(sp/.06));$('ht').style.opacity=1-cl((sp-.04)/.12);$('hs').style.opacity=cl((sp-.85)/.1);
+  })(0);
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setClearColor(0x0A0A0A,1);
 const scene=new THREE.Scene();
@@ -278,9 +295,9 @@ tick();
 </script>
 <script type="module">
 import './assets/js/cart.js';
-import './assets/js/podium.js?v=5';
+import './assets/js/podium.js?v=7';
 const c=document.getElementById('mir');
-new IntersectionObserver(async(e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();try{const{viewer}=await import('./assets/js/viewer.js?v=5');viewer(c,'zenon','bordeaux',{spin:.7,fit:205});}catch{}},{rootMargin:'400px'}).observe(c);
+new IntersectionObserver(async(e,o)=>{if(!e.some(x=>x.isIntersecting))return;o.disconnect();try{const{viewer}=await import('./assets/js/viewer.js?v=7');viewer(c,'zenon','bordeaux',{spin:.7,fit:205});}catch{}},{rootMargin:'400px'}).observe(c);
 </script>
 </body>
 </html>
