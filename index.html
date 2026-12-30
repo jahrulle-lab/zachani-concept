@@ -103,16 +103,16 @@ let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});}catch(e){flatHero();return;}
 // Zonder grafische versnelling: dezelfde animatie als beeldreeks, gestuurd door scrollen
 function flatHero(){
-  const g=canvas.getContext('2d'),N=48,im=[],H=document.getElementById('hero'),$=i=>document.getElementById(i),cl=v=>Math.max(0,Math.min(1,v));
-  document.documentElement.classList.add('flat3d');canvas.width=1600;canvas.height=900;
+  const g=canvas.getContext('2d',{alpha:false}),N=48,im=[],H=document.getElementById('hero'),$=i=>document.getElementById(i),cl=v=>Math.max(0,Math.min(1,v));
+  document.documentElement.classList.add('flat3d');canvas.width=1120;canvas.height=630;
   let sp=0,cur=-1,osp=-1,lt=0;
-  const load=i=>new Promise(r=>{const x=new Image();x.src='assets/360/hero-'+String(i).padStart(2,'0')+'.webp';im[i]=x;x.decode().then(()=>{x.ok=1;osp=-1;r();},r);});
+  const load=i=>{im[i]={};return fetch('assets/360/hero-'+String(i).padStart(2,'0')+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b,{resizeWidth:1120,resizeHeight:630,resizeQuality:'high'})).then(b=>{im[i]={ok:1,b};osp=-1;}).catch(()=>{});};
   load(0).then(async()=>{for(const s of [8,4,2,1])for(let i=0;i<N;i+=s)if(!im[i])await load(i);});
   (function tick(t){
     requestAnimationFrame(tick);const dt=Math.min(.12,(t-lt)/1000);lt=t;const b=H.getBoundingClientRect();if(b.bottom<-50)return;
     const to=cl(-b.top/(b.height-innerHeight));sp+=(to-sp)*(1-Math.exp(-9*dt));if(Math.abs(to-sp)<.0008)sp=to;if(sp===osp)return;osp=sp;
     let i=Math.round(sp*(N-1)),d=0;while(d<N&&!(im[i-d]&&im[i-d].ok))d++;const x=im[i-d];
-    if(x&&i-d!==cur){cur=i-d;g.drawImage(x,0,0);}
+    if(x&&i-d!==cur){cur=i-d;g.drawImage(x.b,0,0);}
     $('hl').style.opacity=$('hr').style.opacity=1-cl(sp/.12);$('sc').style.opacity=.5*(1-cl(sp/.06));$('ht').style.opacity=1-cl((sp-.04)/.12);$('hs').style.opacity=cl((sp-.85)/.1);
   })(0);
 }
