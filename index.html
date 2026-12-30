@@ -100,21 +100,36 @@
 (function(){
 const canvas=document.getElementById('gl');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});}catch(e){flatHero();return;}
-// Zonder grafische versnelling: dezelfde animatie als beeldreeks, gestuurd door scrollen
-function flatHero(){
-  const g=canvas.getContext('2d',{alpha:false}),N=48,im=[],H=document.getElementById('hero'),$=i=>document.getElementById(i),cl=v=>Math.max(0,Math.min(1,v));
-  document.documentElement.classList.add('flat3d');canvas.width=1120;canvas.height=630;
-  let sp=0,cur=-1,osp=-1,lt=0;
-  const load=i=>{im[i]={};return fetch('assets/360/hero-'+String(i).padStart(2,'0')+'.webp').then(r=>r.blob()).then(b=>createImageBitmap(b,{resizeWidth:1120,resizeHeight:630,resizeQuality:'high'})).then(b=>{im[i]={ok:1,b};osp=-1;}).catch(()=>{});};
-  load(0).then(async()=>{for(const s of [8,4,2,1])for(let i=0;i<N;i+=s)if(!im[i])await load(i);});
-  (function tick(t){
-    requestAnimationFrame(tick);const dt=Math.min(.12,(t-lt)/1000);lt=t;const b=H.getBoundingClientRect();if(b.bottom<-50)return;
-    const to=cl(-b.top/(b.height-innerHeight));sp+=(to-sp)*(1-Math.exp(-9*dt));if(Math.abs(to-sp)<.0008)sp=to;if(sp===osp)return;osp=sp;
-    let i=Math.round(sp*(N-1)),d=0;while(d<N&&!(im[i-d]&&im[i-d].ok))d++;const x=im[i-d];
-    if(x&&i-d!==cur){cur=i-d;g.drawImage(x.b,0,0);}
-    $('hl').style.opacity=$('hr').style.opacity=1-cl(sp/.12);$('sc').style.opacity=.5*(1-cl(sp/.06));$('ht').style.opacity=1-cl((sp-.04)/.12);$('hs').style.opacity=cl((sp-.85)/.1);
-  })(0);
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});}catch(e){renderer=softRenderer();}
+// Zonder grafische versnelling tekent de processor dezelfde punten zelf
+function softRenderer(){
+  document.documentElement.classList.add('flat3d');
+  const g=canvas.getContext('2d',{alpha:false}),MV=new THREE.Matrix4();let W=0,H=0,im,d,d32;
+  // zachte stip: helderheid naar afstand tot het midden, zelfde verloop als de textuur
+  const soft=r=>r>=1?0:r<.35?1-r/.35*.4:.6*(1-(r-.35)/.65);
+  return{soft:true,setPixelRatio(){},setClearColor(){},
+    setSize(w,h){const k=Math.min(1,1500/w);W=canvas.width=Math.round(w*k);H=canvas.height=Math.round(h*k);im=g.createImageData(W,H);d=im.data;d32=new Uint32Array(d.buffer);},
+    render(sc,cam){
+      d32.fill(0xFF0A0A0A);sc.updateMatrixWorld();cam.updateMatrixWorld();const P=cam.projectionMatrix.elements,p0=P[0]*W/2,p5=P[5]*H/2;
+      sc.traverse(o=>{
+        const m=o.material;if(!o.isPoints||m.opacity<.01)return;
+        const e=MV.multiplyMatrices(cam.matrixWorldInverse,o.matrixWorld).elements,p=o.geometry.attributes.position.array,op=m.opacity*255,cr=m.color.r*op,cg=m.color.g*op,cb=m.color.b*op,S=m.size*H*.5;
+        for(let i=0;i<p.length;i+=3){
+          const x=p[i],y=p[i+1],z=p[i+2],w=-(e[2]*x+e[6]*y+e[10]*z+e[14]);if(w<.1)continue;
+          const sx=W/2+(e[0]*x+e[4]*y+e[8]*z+e[12])*p0/w,sy=H/2-(e[1]*x+e[5]*y+e[9]*z+e[13])*p5/w,r=S/w*.5;
+          if(sx<2||sy<2||sx>W-3||sy>H-3)continue;
+          if(r<1.3){ // klein: verdeel over vier pixels
+            const fx=sx-.5,fy=sy-.5,ix=fx|0,iy=fy|0,u=fx-ix,v=fy-iy,q=Math.min(1,r*r*1.35),A=(1-u)*(1-v)*q,B=u*(1-v)*q,C=(1-u)*v*q,D=u*v*q;let j=(iy*W+ix)*4;
+            d[j]+=cr*A;d[j+1]+=cg*A;d[j+2]+=cb*A;d[j+4]+=cr*B;d[j+5]+=cg*B;d[j+6]+=cb*B;j+=W*4;
+            d[j]+=cr*C;d[j+1]+=cg*C;d[j+2]+=cb*C;d[j+4]+=cr*D;d[j+5]+=cg*D;d[j+6]+=cb*D;
+          }else{
+            const R=Math.min(r,9),x0=Math.max(0,Math.floor(sx-R)),x1=Math.min(W-1,Math.ceil(sx+R)),y0=Math.max(0,Math.floor(sy-R)),y1=Math.min(H-1,Math.ceil(sy+R));
+            for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const q=soft(Math.hypot(xx+.5-sx,yy+.5-sy)/R);if(q>0){const j=(yy*W+xx)*4;d[j]+=cr*q;d[j+1]+=cg*q;d[j+2]+=cb*q;}}
+          }
+        }
+      });
+      g.putImageData(im,0,0);
+    }};
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setClearColor(0x0A0A0A,1);
@@ -241,15 +256,16 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 let sp=0;
 const pos=fGeo.attributes.position.array;
-const clock=new THREE.Clock();
+const clock=new THREE.Clock();let lt=0;
 function tick(){
   const t=clock.getElapsedTime();
   const rect=hero.getBoundingClientRect();
   if(rect.bottom<-50){requestAnimationFrame(tick);return;}
   const target=clamp(-rect.top/(rect.height-innerHeight));
-  sp+=(target-sp)*0.08;
+  const f=Math.min(6,(t-lt)*60);lt=t; // even snel bij elke beeldsnelheid
+  sp+=(target-sp)*(1-Math.pow(.92,f));
   if(isTouch){tx=Math.sin(t*0.35)*0.35+gx;ty=Math.sin(t*0.27)*0.12+gy;} // idle sway + tilt on phones
-  mx+=(tx-mx)*0.05;my+=(ty-my)*0.05;
+  {const k=1-Math.pow(.95,f);mx+=(tx-mx)*k;my+=(ty-my)*k;}
 
   const burst=ease(clamp((sp-0.08)/0.45)); // face dissolves
   for(let i=0;i<N;i++){
