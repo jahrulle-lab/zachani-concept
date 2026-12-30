@@ -104,13 +104,13 @@ try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});}catch
 // Zonder grafische versnelling tekent de processor dezelfde punten zelf
 function softRenderer(){
   document.documentElement.classList.add('flat3d');
-  const g=canvas.getContext('2d',{alpha:false}),MV=new THREE.Matrix4();let W=0,H=0,im,d,d32;
+  const g=canvas.getContext('2d',{alpha:false}),MV=new THREE.Matrix4();let W=0,H=0,im,d,d32,box='';canvas.style.imageRendering='pixelated';
   // zachte stip: helderheid naar afstand tot het midden, zelfde verloop als de textuur
   const soft=r=>r>=1?0:r<.35?1-r/.35*.4:.6*(1-(r-.35)/.65);
   return{soft:true,setPixelRatio(){},setClearColor(){},
     setSize(w,h){const k=Math.min(1,1500/w);W=canvas.width=Math.round(w*k);H=canvas.height=Math.round(h*k);im=g.createImageData(W,H);d=im.data;d32=new Uint32Array(d.buffer);},
     render(sc,cam){
-      d32.fill(0xFF0A0A0A);sc.updateMatrixWorld();cam.updateMatrixWorld();const P=cam.projectionMatrix.elements,p0=P[0]*W/2,p5=P[5]*H/2;
+      d32.fill(0xFF0A0A0A);sc.updateMatrixWorld();cam.updateMatrixWorld();const P=cam.projectionMatrix.elements,p0=P[0]*W/2,p5=P[5]*H/2;let L=W,Q=0,U=H,V=0; // vlak waarin iets staat, de rest hoeft de browser niet te tekenen
       sc.traverse(o=>{
         const m=o.material;if(!o.isPoints||m.opacity<.01)return;
         const e=MV.multiplyMatrices(cam.matrixWorldInverse,o.matrixWorld).elements,p=o.geometry.attributes.position.array,op=m.opacity*255,cr=m.color.r*op,cg=m.color.g*op,cb=m.color.b*op,S=m.size*H*.5;
@@ -118,6 +118,7 @@ function softRenderer(){
           const x=p[i],y=p[i+1],z=p[i+2],w=-(e[2]*x+e[6]*y+e[10]*z+e[14]);if(w<.1)continue;
           const sx=W/2+(e[0]*x+e[4]*y+e[8]*z+e[12])*p0/w,sy=H/2-(e[1]*x+e[5]*y+e[9]*z+e[13])*p5/w,r=S/w*.5;
           if(sx<2||sy<2||sx>W-3||sy>H-3)continue;
+          if(m.size!==.015){if(sx<L)L=sx;if(sx>Q)Q=sx;if(sy<U)U=sy;if(sy>V)V=sy;}
           if(r<1.3){ // klein: verdeel over vier pixels
             const fx=sx-.5,fy=sy-.5,ix=fx|0,iy=fy|0,u=fx-ix,v=fy-iy,q=Math.min(1,r*r*1.35),A=(1-u)*(1-v)*q,B=u*(1-v)*q,C=(1-u)*v*q,D=u*v*q;let j=(iy*W+ix)*4;
             d[j]+=cr*A;d[j+1]+=cg*A;d[j+2]+=cb*A;d[j+4]+=cr*B;d[j+5]+=cg*B;d[j+6]+=cb*B;j+=W*4;
@@ -129,6 +130,7 @@ function softRenderer(){
         }
       });
       g.putImageData(im,0,0);
+      const pc=(v,t)=>Math.max(0,Math.floor((v/t*100-1)/4)*4),n=Q>L?`inset(${pc(U,H)}% ${pc(W-Q,W)}% ${pc(H-V,H)}% ${pc(L,W)}%)`:'';if(n!==box)canvas.style.clipPath=box=n;
     }};
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
