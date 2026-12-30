@@ -1,16 +1,18 @@
 import { T, buildFrame, studioEnv } from './frames.js?v=5';
 import { PRODUCTS, colorOf } from './products.js';
-import { turntable } from './turntable.js?v=7';
+import { turntable } from './turntable.js?v=8';
 // Toont één montuur in 3D. Slepen draait hem helemaal rond, een andere kleur draait hij zelf in beeld.
 export function viewer(canvas, model, colorId, { spin = 0.5, dist = 740, fit = 190, y = 0, yaw = -0.5, pitch = 0.12, onTouch } = {}) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let r; try { r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch {}
   // Geen grafische versnelling: dan draait dezelfde bril met vooraf gerenderde beelden
-  const flat = r ? null : turntable(canvas, model, { dist, fit, y });
+  const flat = r ? null : turntable(canvas, model, { dist, fit, y, onReady: () => { if (!still) turn = { c: colorId, t: 0, dur: 1.7, done: true }; } });
+  if (flat) spin = 0;
   if (r) {
   r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.2; }
   const s = new T.Scene(); if (r) s.environment = studioEnv(r);
   const cam = new T.PerspectiveCamera(14, 1, 50, 6000), hold = new T.Group(); s.add(hold);
-  const cache = new Map(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cache = new Map();
   const get = c => { if (!cache.has(c)) { const f = buildFrame(model, colorOf(PRODUCTS[model], c)); f.position.z = 74; cache.set(c, f); } return cache.get(c); };
   let frame; const show = c => { if (flat) return flat.show(c); const f = get(c); if (f === frame) return; if (frame) hold.remove(frame); hold.add(frame = f); };
   show(colorId);
@@ -36,7 +38,10 @@ export function viewer(canvas, model, colorId, { spin = 0.5, dist = 740, fit = 1
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => px = null);
   canvas.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); touch(); va += d * 0.05; } });
   function set(c, done) {
-    flat?.load(c);
+    colorId = c; if (flat) { flat.load(c).then(() => { if (colorId === c) start(c, done); }); return; }
+    start(c, done);
+  }
+  function start(c, done) {
     if (still || !vis) { turn = null; show(c); done?.(); return; }
     turn = { c, t: 0, done: false, end: done };
   }
@@ -54,11 +59,11 @@ export function viewer(canvas, model, colorId, { spin = 0.5, dist = 740, fit = 1
   }
   function tick(now) {
     if (!vis) return;
-    const dt = Math.min(50, now - last) / 1000; last = now;
-    if (px == null) { a += va; va *= Math.pow(0.03, dt); if (!touched && !still && !turn) clock += dt; }
+    const dt = Math.min(120, now - last) / 1000; last = now;
+    if (px == null) { a += va * dt * 60; va *= Math.pow(0.03, dt); if (!touched && !still && !turn) clock += dt; }
     b += (bt - b) * Math.min(1, dt * 9);
     let extra = 0;
-    if (turn) { turn.t = Math.min(1, turn.t + dt / 0.85); const t = turn.t, e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; extra = e * Math.PI * 2; if (t >= .5 && !turn.done) { turn.done = true; show(turn.c); } if (t === 1) { const end = turn.end; turn = null; extra = 0; if (end) setTimeout(end); } }
+    if (turn) { turn.t = Math.min(1, turn.t + dt / (turn.dur || 0.85)); const t = turn.t, e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; extra = e * Math.PI * 2; if (t >= .5 && !turn.done) { turn.done = true; show(turn.c); } if (t === 1) { const end = turn.end; turn = null; extra = 0; if (end) setTimeout(end); } }
     const yawNow = a + extra + (spin ? Math.sin(clock * spin) * 0.6 : 0);
     if (flat) flat.draw(yawNow); else { hold.rotation.set(b, yawNow, 0); r.render(s, cam); }
     requestAnimationFrame(tick);

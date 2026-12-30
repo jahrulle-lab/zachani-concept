@@ -1,5 +1,5 @@
 import { PRODUCTS, euro, colorOf } from './products.js?v=5';
-import { viewer } from './viewer.js?v=7';
+import { viewer } from './viewer.js?v=8';
 // Productvak op de homepage: zelfde podium als de productpagina, in het klein.
 document.querySelectorAll('.podium').forEach(el => {
   const p = PRODUCTS[el.dataset.model], $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)]; let color = colorOf(p, el.dataset.kleur), v3;

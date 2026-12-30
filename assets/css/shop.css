@@ -125,3 +125,6 @@ body.prod{background:var(--zwart);color:var(--goud)}
   .foot{padding:32px 20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* zonder grafische versnelling: geen effecten die het hele scherm hertekenen */
+.flat3d nav{mix-blend-mode:normal}.flat3d .glow i,.flat3d .real img{transition:none}.flat3d .glow i:not(.on){display:none}.flat3d #gl{object-fit:cover}

@@ -1,7 +1,7 @@
 import { PRODUCTS, euro, colorOf } from './products.js?v=5';
 import { add } from './cart.js';
 import { NEAR } from './near.js';
-import { viewer } from './viewer.js?v=7';
+import { viewer } from './viewer.js?v=8';
 const p = PRODUCTS[document.body.dataset.model], $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let color = colorOf(p, new URLSearchParams(location.search).get('kleur')), v3;
 $('.glow').innerHTML = p.colors.map(c => `<i data-c="${c.id}" style="--g:${c.glow}"></i>`).join('');
